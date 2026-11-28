@@ -12,6 +12,7 @@
       url = "github:systemfsoftware/comment-checker";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    dprint.url = "github:systemfsoftware/dprint";
     # The tarball builder and the consumer store. main carries the hashless
     # store; no pin older than that has it.
     pnpm-release-management = {
@@ -42,7 +43,7 @@
     release-tools.url = "github:systemfsoftware/pnpm-release-management/1bd7289bd788e62961016bab46257877d25cef56";
   };
 
-  outputs = { self, nixpkgs, comment-checker, pnpm-release-management, pnpm-release-management-sandbox, release-tools }:
+  outputs = { self, nixpkgs, comment-checker, dprint, pnpm-release-management, pnpm-release-management-sandbox, release-tools }:
     let
       lib = nixpkgs.lib;
       systems = [ "x86_64-linux" "aarch64-linux" ];
@@ -72,11 +73,9 @@
               src = self;
               pname = "xstate";
             };
-            dprint = pkgs.callPackage ./nix/dprint.nix { dprintConfig = ./dprint.json; };
             sandbox-proofs = pkgs.callPackage "${sandbox-source}/proofs.nix" { inherit sandbox; };
             comment-checker = pkgs.callPackage ./nix/comment-checker-sandbox.nix { comment-checker = unwrapped; };
             comment-checker-unwrapped = unwrapped;
-            default = own.dprint;
           };
           clashes = builtins.attrNames (builtins.intersectAttrs own workspace);
         in
@@ -90,7 +89,7 @@
         in {
           default = pkgs.mkShell {
             packages = [
-              own.dprint
+              dprint.packages.${system}.default
               own.comment-checker
               own.sandbox
               release-tools.packages.${system}.changeset-management

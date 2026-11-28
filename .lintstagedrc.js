@@ -2,7 +2,7 @@ import { existsSync } from 'node:fs'
 import { dirname, join, relative } from 'node:path'
 
 const ROOT = process.cwd()
-const DPRINT = join(ROOT, 'bin/dprint')
+const DPRINT = 'dprint'
 const TOLERATE_A_ZERO_FILE_SET = '--no-error-on-unmatched-pattern'
 
 // Each package owns its oxlint config, the way the monorepo does; a staged
