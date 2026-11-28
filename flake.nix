@@ -96,7 +96,7 @@
               release-tools.packages.${system}.changeset-management
               pkgs.actionlint
               pkgs.jq
-              pkgs.nodejs_24
+              pkgs.nodejs_26
               pkgs.pnpm_12
               pkgs.deno
             ];
