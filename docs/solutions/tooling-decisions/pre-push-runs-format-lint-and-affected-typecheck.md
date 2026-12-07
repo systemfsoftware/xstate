@@ -18,4 +18,4 @@ resolution_type: config_change
 
 Agents run format, lint and typecheck before every push. Tests run only in CI.
 
-`.husky/pre-push` runs `format:check`, `lint`, and `turbo run typecheck lint --affected` with base = the merge-base with `origin/main`. The main-behind check still runs for `main`. The hook runs no test task.
+`.husky/pre-push` runs `format:check`, `lint`, and `turbo run typecheck lint --affected` with base = the merge-base with `origin/main`. A branch behind origin/main is noted on push to `main` and never refused; the merge queue tests against current main. The hook runs no test task.
