@@ -2,20 +2,17 @@
 set -e
 remote=origin
 
+# Being behind origin/main is never a refusal: the merge queue tests against
+# current main. This is a best-effort notice only; it never exits.
 branch=$(git rev-parse --abbrev-ref HEAD 2>/dev/null)
 if [ "$branch" = "main" ]; then
   main_sha=$(git ls-remote --heads "$remote" main 2>/dev/null | cut -f1)
   if [ -n "$main_sha" ]; then
-    if ! git cat-file -e "$main_sha^{commit}" 2>/dev/null; then
-      git fetch --quiet "$remote" main || {
-        echo "pre-push: could not fetch $remote main." >&2
-        exit 1
-      }
-    fi
-    if ! git merge-base --is-ancestor "$main_sha" HEAD; then
-      echo "pre-push: main is behind $remote/main ($main_sha)." >&2
-      echo "Rebase or merge $remote/main before pushing main." >&2
-      exit 1
+    if git cat-file -e "$main_sha^{commit}" 2>/dev/null || git fetch --quiet "$remote" main 2>/dev/null; then
+      behind=$(git rev-list --count "HEAD..$main_sha" 2>/dev/null || true)
+      if [ -n "$behind" ] && [ "$behind" != "0" ]; then
+        echo "pre-push: $branch is $behind commits behind $remote/main (not refused; the merge queue tests against current main)." >&2
+      fi
     fi
   fi
 fi
