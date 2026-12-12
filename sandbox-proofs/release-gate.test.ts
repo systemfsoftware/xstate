@@ -111,8 +111,8 @@ const guardEnvReads = async (): Promise<ReadonlySet<string>> => {
 
 const PROJECT = 'packages/core'
 const STREAM_FILE = 'mutation-stream.jsonl'
-const UPLOAD_ARTIFACT = 'actions/upload-artifact@v6'
-const DOWNLOAD_ARTIFACT = 'actions/download-artifact@v6'
+const UPLOAD_ARTIFACT = 'actions/upload-artifact'
+const DOWNLOAD_ARTIFACT = 'actions/download-artifact'
 const GLOB_SEGMENT = /[*?[]/
 const JOB_INDEX = '${{ strategy.job-index }}'
 const SHARD_RUNNER = '.github/scripts/run-shard.sh'
@@ -153,7 +153,7 @@ const onlyArtifactStep = async (
   pick: (inputs: StepInputs) => boolean,
 ): Promise<StepInputs> => {
   const found = (await releaseGateJobs())[job].steps.flatMap((step) =>
-    step.uses === action && step.with !== undefined && pick(step.with) ? [step.with] : []
+    step.uses?.split('@')[0] === action && step.with !== undefined && pick(step.with) ? [step.with] : []
   )
   if (found.length !== 1) throw new Error(`expected one ${job} step using ${action}, found ${found.length}`)
   return found[0]!
