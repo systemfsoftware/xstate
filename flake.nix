@@ -59,7 +59,7 @@
             pname = "xstate";
             pnpm = pkgs.pnpm_12;
           }) [ "pnpm-store" ];
-          unwrapped = comment-checker.packages.${system}.comment-checker;
+          unwrapped = comment-checker.packages.${system}.comment-checker-unwrapped;
           sandbox-source = pkgs.applyPatches {
             name = "sandbox-source";
             src = "${pnpm-release-management-sandbox}/nix/sandbox";
@@ -74,7 +74,7 @@
               pname = "xstate";
             };
             sandbox-proofs = pkgs.callPackage "${sandbox-source}/proofs.nix" { inherit sandbox; };
-            comment-checker = pkgs.callPackage ./nix/comment-checker-sandbox.nix { comment-checker = unwrapped; };
+            comment-checker = comment-checker.packages.${system}.comment-checker;
             comment-checker-unwrapped = unwrapped;
           };
           clashes = builtins.attrNames (builtins.intersectAttrs own workspace);
