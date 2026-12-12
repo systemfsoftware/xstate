@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   release:
-    uses: systemfsoftware/pnpm-release-management/.github/workflows/release.yml@9615867c17489fb04be8bc74f568659d687df612
+    uses: systemfsoftware/pnpm-release-management/.github/workflows/release.yml@a4a31248ab9add45382fcc9453c9f44a9f3eb817
     with:
       ci-workflow: ci.yml
       npm-publish: true
