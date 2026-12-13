@@ -47,7 +47,7 @@ jobs:
             jsr.io
             registry.npmjs.org
           pass-env: MUTATION_PROJECTS
-          command: ./node_modules/.bin/stryker plan --target-seconds 900 --projects "$MUTATION_PROJECTS" --out stryker-plan.json
+          command: stryker plan --target-seconds 900 --projects "$MUTATION_PROJECTS" --out stryker-plan.json
       - name: Gate the plan
         uses: ./.github/actions/sandbox
         with:
@@ -177,8 +177,8 @@ jobs:
             printf '{"schemaVersion":1,"survivors":[]}\n' > .cache/no-survivors.json
             jq -r '.shards[] | ".cache/shard-reports/\(.index)"' stryker-plan.json > .cache/shard-dirs.txt
             mapfile -t shard_dirs < .cache/shard-dirs.txt
-            ./node_modules/.bin/stryker merge --plan stryker-plan.json --out reports/mutation "${shard_dirs[@]}"
-            ./node_modules/.bin/stryker gate --baseline .cache/no-survivors.json
+            stryker merge --plan stryker-plan.json --out reports/mutation "${shard_dirs[@]}"
+            stryker gate --baseline .cache/no-survivors.json
       - if: always() && needs.plan.outputs.has-shards == 'true'
         uses: actions/upload-artifact@v7
         with:

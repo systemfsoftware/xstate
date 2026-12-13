@@ -33,7 +33,7 @@ const shardLabelsAreUnique = S.makeFilter(
 )
 
 export const ShardPlan = S.Struct({
-  version: S.Literal(1),
+  version: S.Literal(2),
   targetSeconds: S.Finite,
   shards: S.Array(PlanShard).check(shardLabelsAreUnique),
   matrix: S.Struct({ include: S.Array(S.Struct({ shard: S.String, predictedSeconds: S.Finite })) }),
@@ -207,7 +207,7 @@ const readLedger = async (root: string): Promise<LedgerRead> => {
     : { ok: true, entries: decoded.success.entries }
 }
 
-const EMPTY_PLAN: ShardPlan = { version: 1, targetSeconds: 0, shards: [], matrix: { include: [] } }
+const EMPTY_PLAN: ShardPlan = { version: 2, targetSeconds: 0, shards: [], matrix: { include: [] } }
 
 type PlanRead =
   | { readonly ok: true; readonly plan: ShardPlan }

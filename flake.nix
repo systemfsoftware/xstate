@@ -13,6 +13,11 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     dprint.url = "github:systemfsoftware/dprint";
+    # The stryker CLI. @systemfsoftware/stryker-js stopped declaring a bin in
+    # 18.0.0; the CLI ships as this flake's stryker package, with the runner,
+    # checker and ignorers the shared config names. Its nixpkgs is not followed,
+    # so the package substitutes from the cache its own CI fills.
+    stryker-js-effect.url = "github:systemfsoftware/stryker-js-effect";
     # The tarball builder and the consumer store. main carries the hashless
     # store; no pin older than that has it.
     pnpm-release-management = {
@@ -43,7 +48,7 @@
     release-tools.url = "github:systemfsoftware/pnpm-release-management/1bd7289bd788e62961016bab46257877d25cef56";
   };
 
-  outputs = { self, nixpkgs, comment-checker, dprint, pnpm-release-management, pnpm-release-management-sandbox, release-tools }:
+  outputs = { self, nixpkgs, comment-checker, dprint, stryker-js-effect, pnpm-release-management, pnpm-release-management-sandbox, release-tools }:
     let
       lib = nixpkgs.lib;
       systems = [ "x86_64-linux" "aarch64-linux" ];
@@ -92,6 +97,7 @@
               dprint.packages.${system}.default
               own.comment-checker
               own.sandbox
+              stryker-js-effect.packages.${system}.stryker
               release-tools.packages.${system}.changeset-management
               pkgs.actionlint
               pkgs.jq
