@@ -177,7 +177,7 @@ const planFileOf = async (): Promise<string> => flagOf((await onlySandboxStep('p
 const planOf = async (matrix: readonly string[]): Promise<Plan> => {
   const project = relative(dirname(await planFileOf()), PROJECT)
   return {
-    version: 1,
+    version: 2,
     targetSeconds: 900,
     shards: matrix.map((_, at) => ({
       index: at + 1,

@@ -35,7 +35,7 @@ const writeFixture = async (options: FixtureOptions): Promise<{ root: string; pl
 }
 
 const TWO_PROJECT_PLAN: ShardPlan = {
-  version: 1,
+  version: 2,
   targetSeconds: 900,
   shards: [
     {
@@ -115,7 +115,7 @@ Deno.test('a planned project that resolves outside the repository is refused (C1
   const { root, planFile } = await writeFixture({
     packages: [{ dir: 'packages/core', name: '@fixture/core', mutates: true }],
     plan: {
-      version: 1,
+      version: 2,
       targetSeconds: 900,
       shards: [
         {
@@ -144,7 +144,7 @@ Deno.test('a mutation package with no scheduled mutants is refused by name (vacu
       { dir: 'packages/site', name: '@fixture/site', mutates: true },
     ],
     plan: {
-      version: 1,
+      version: 2,
       targetSeconds: 900,
       shards: [
         {
@@ -171,7 +171,7 @@ Deno.test('a mutation package with no scheduled mutants is allowed by a ledger e
     ],
     ledger: 'entries:\n  - rule: XS1\n    scope: "@fixture/site"\n    reason: "not split yet"\n    removedBy: "#42"\n',
     plan: {
-      version: 1,
+      version: 2,
       targetSeconds: 900,
       shards: [
         {
