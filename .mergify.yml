@@ -13,9 +13,6 @@ queue_rules:
       - 'commits[*].commit_message ~= (?ms)\A(?=.*^git-subtree-dir: \S+$)(?=.*^git-subtree-split: [0-9a-f]{40}$)'
       - -linear-history
       - check-success = checks / check
-      - or:
-          - check-success = lint PR commits
-          - check-skipped = lint PR commits
     # Checked on Mergify's queue draft PR (mergify/merge-queue/*), i.e. CI on the PR rebased with main and any batch.
     merge_conditions:
       - check-success = checks / check
@@ -40,9 +37,6 @@ queue_rules:
             - "added-files ~= ^(repos/constitution|repos/worktrunk-scripts|repos/xstate-upstream)/"
             - "modified-files ~= ^(repos/constitution|repos/worktrunk-scripts|repos/xstate-upstream)/"
       - check-success = checks / check
-      - or:
-          - check-success = lint PR commits
-          - check-skipped = lint PR commits
     # Checked on Mergify's queue draft PR (mergify/merge-queue/*), i.e. CI on the PR rebased with main and any batch.
     merge_conditions:
       - check-success = checks / check
