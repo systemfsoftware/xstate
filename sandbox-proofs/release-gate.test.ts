@@ -70,6 +70,9 @@ const onlySandboxStep = async (job: JobName, runs: string): Promise<SandboxStep>
   return step
 }
 
+// A proof's stryker stub sits first on PATH, where the release gate finds the dev shell's stryker.
+const stubBin = (root: string): string => `${root}/.stryker-stub`
+
 const inSandbox = (step: SandboxStep, root: string, env: Record<string, string> = {}) =>
   run(
     'sandbox',
@@ -81,15 +84,25 @@ const inSandbox = (step: SandboxStep, root: string, env: Record<string, string> 
       '-c',
       step.command,
     ],
-    { cwd: root, env: { ...env, SANDBOX_PROJECT: root } },
+    { cwd: root, env: { ...env, PATH: `${stubBin(root)}:${Deno.env.get('PATH') ?? ''}`, SANDBOX_PROJECT: root } },
   )
 
 const writeStrykerStub = async (root: string, script: string): Promise<void> => {
-  await Deno.mkdir(`${root}/node_modules/.bin`, { recursive: true })
-  await Deno.writeTextFile(`${root}/node_modules/.bin/stryker`, `#!/usr/bin/env bash\n${script}`, { mode: 0o755 })
+  await Deno.mkdir(stubBin(root), { recursive: true })
+  await Deno.writeTextFile(`${stubBin(root)}/stryker`, `#!/usr/bin/env bash\n${script}`, { mode: 0o755 })
 }
 
-const STRYKER_DIST = `${repoRoot}node_modules/@systemfsoftware/stryker-js/dist`
+// The dist of the stryker the release gate runs: the dev shell's, whose wrapper execs its main.mjs.
+const shippedStrykerDist = async (): Promise<string> => {
+  for (const dir of (Deno.env.get('PATH') ?? '').split(':')) {
+    const wrapper = await Deno.readTextFile(`${dir}/stryker`).catch(() => undefined)
+    const dist = wrapper?.match(/(\S+)\/main\.mjs/)?.[1]
+    if (dist !== undefined) return dist
+  }
+  throw new Error('no stryker on PATH: run the proofs in the dev shell')
+}
+
+const STRYKER_DIST = await shippedStrykerDist()
 const GUARD_REGION = /\/\/#region src\/refuse-local-mutation\.cell\.ts\n([\s\S]*?)\/\/#endregion/g
 const GUARD_ENV_READ = /\benvOf(?:\$\d+)?\("([A-Z0-9_]+)"\)/g
 const GUARD_OVERRIDE = 'ALLOW_LOCAL_MUTATION'

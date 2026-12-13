@@ -5,7 +5,7 @@ plan=$(realpath "$1")
 shard=$2
 projects=$3
 root=$(dirname "$plan")
-stryker="$root/node_modules/.bin/stryker"
+stryker=stryker
 tails="$(realpath "$(dirname "$0")")/print-log-tails.sh"
 
 abort() {
